@@ -60,6 +60,21 @@ COMPANIES: list[dict[str, Any]] = [
         "fallback_page": "https://job-boards.greenhouse.io/redwoodmaterials",
     },
     {
+        "name": "Rivian",
+        "focus": "EV / battery & materials engineering (Summer 2027 / intern)",
+        "type": "html_fallback",
+        "source_label": "Career Page / iCIMS",
+        "url": "https://careers.rivian.com/",
+    },
+    {
+        "name": "Lucid Motors",
+        "focus": "EV / battery & materials (12-week Summer 2027 Internship Program)",
+        "type": "html_fallback",
+        "source_label": "Early Talent Page",
+        "url": "https://lucidmotors.com/careers/early-talent",
+    },
+    
+    {
         "name": "MP Materials",
         "focus": "Critical minerals / rare earths & magnets",
         "type": "html_fallback",
