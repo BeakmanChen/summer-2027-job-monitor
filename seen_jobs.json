@@ -1,0 +1,26 @@
+{
+  "error_counts": {
+    "Ascend Elements": 1,
+    "Cyclic Materials": 0,
+    "Enevate": 0,
+    "MP Materials": 0,
+    "Maglut Heavy Industries": 0,
+    "Momentum Technologies": 0,
+    "Redwood Materials": 0
+  },
+  "last_run_utc": "2026-12-29T04:40:59.526781+00:00",
+  "page_hashes": {
+    "Cyclic Materials": "c0554ba2c5a994ca",
+    "Enevate": "3e041485464ae874",
+    "MP Materials": "eb4c42e1eaccd01b",
+    "Maglut Heavy Industries": "5948d65fc83efabc",
+    "Momentum Technologies": "e0d80e4c7754a58f"
+  },
+  "seen_jobs": {
+    "greenhouse:Redwood Materials:6285969004": {
+      "company": "Redwood Materials",
+      "first_seen_utc": "2026-12-29T04:40:41.733282+00:00",
+      "title": "Power Systems Intern"
+    }
+  }
+}
