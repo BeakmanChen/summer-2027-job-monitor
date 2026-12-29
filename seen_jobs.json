@@ -1,6 +1,51 @@
 {
+  "company_status": {
+    "Ascend Elements": {
+      "consecutive_errors": 2,
+      "error": "HTTP 503",
+      "last_checked": "2026-12-29 05:09 UTC",
+      "matches": 0,
+      "state": "error"
+    },
+    "Cyclic Materials": {
+      "consecutive_errors": 0,
+      "last_checked": "2026-12-29 05:09 UTC",
+      "matches": 0,
+      "state": "ok"
+    },
+    "Enevate": {
+      "consecutive_errors": 0,
+      "last_checked": "2026-12-29 05:09 UTC",
+      "matches": 0,
+      "state": "ok"
+    },
+    "MP Materials": {
+      "consecutive_errors": 0,
+      "last_checked": "2026-12-29 05:09 UTC",
+      "matches": 0,
+      "state": "ok"
+    },
+    "Maglut Heavy Industries": {
+      "consecutive_errors": 0,
+      "last_checked": "2026-12-29 05:09 UTC",
+      "matches": 0,
+      "state": "ok"
+    },
+    "Momentum Technologies": {
+      "consecutive_errors": 0,
+      "last_checked": "2026-12-29 05:09 UTC",
+      "matches": 0,
+      "state": "ok"
+    },
+    "Redwood Materials": {
+      "consecutive_errors": 0,
+      "last_checked": "2026-12-29 05:09 UTC",
+      "matches": 1,
+      "state": "ok"
+    }
+  },
   "error_counts": {
-    "Ascend Elements": 1,
+    "Ascend Elements": 2,
     "Cyclic Materials": 0,
     "Enevate": 0,
     "MP Materials": 0,
@@ -8,7 +53,7 @@
     "Momentum Technologies": 0,
     "Redwood Materials": 0
   },
-  "last_run_utc": "2026-12-29T04:40:59.526781+00:00",
+  "last_run_utc": "2026-12-29T05:09:17.556838+00:00",
   "page_hashes": {
     "Cyclic Materials": "c0554ba2c5a994ca",
     "Enevate": "3e041485464ae874",
@@ -19,8 +64,13 @@
   "seen_jobs": {
     "greenhouse:Redwood Materials:6285969004": {
       "company": "Redwood Materials",
-      "first_seen_utc": "2026-12-29T04:40:41.733282+00:00",
-      "title": "Power Systems Intern"
+      "first_seen": "2026-12-29T04:40:41.733282+00:00",
+      "keywords": [
+        "intern"
+      ],
+      "location": "San Francisco, California, United States",
+      "title": "Power Systems Intern",
+      "url": "https://boards.greenhouse.io/redwoodmaterials/jobs/6285969004?gh_jid=6285969004"
     }
   }
 }
