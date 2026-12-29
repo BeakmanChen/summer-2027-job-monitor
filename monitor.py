@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-""" Summer 2027 MSE / CleanTech Internship Monitor (GitHub Actions Edition)."""
+"""Summer 2027 MSE / CleanTech Internship Monitor (GitHub Actions Edition).
+
+Upgrades included:
+- Live auto-updating README.md dashboard (company status + matched openings)
+- Automatic GitHub Issue creation for newly discovered postings via built-in GITHUB_TOKEN
+- Backward-compatible seen_jobs.json persistence (no duplicate spam on upgrade)
+"""
 
 from __future__ import annotations
 
@@ -9,11 +15,9 @@ import json
 import logging
 import os
 import random
-import smtplib
 import sys
 import time
 from datetime import datetime, timezone
-from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +29,8 @@ REQUEST_TIMEOUT_SEC = 15
 BASE_DELAY_SEC = 2.0
 ERROR_ALERT_THRESHOLD = 3
 DEFAULT_STATE_FILE = "seen_jobs.json"
+DEFAULT_README_FILE = "README.md"
+REPO_URL_FALLBACK = "https://github.com/BeakmanChen/summer-2027-job-monitor"
 
 KEYWORDS = [
     "intern",
@@ -49,6 +55,7 @@ COMPANIES: list[dict[str, Any]] = [
         "name": "Redwood Materials",
         "focus": "Battery materials & recycling",
         "type": "greenhouse_api",
+        "source_label": "Greenhouse API",
         "url": "https://boards-api.greenhouse.io/v1/boards/redwoodmaterials/jobs",
         "fallback_page": "https://job-boards.greenhouse.io/redwoodmaterials",
     },
@@ -56,6 +63,7 @@ COMPANIES: list[dict[str, Any]] = [
         "name": "MP Materials",
         "focus": "Critical minerals / rare earths & magnets",
         "type": "html_fallback",
+        "source_label": "Career Page / ADP",
         "url": "https://mpmaterials.com/careers/",
         "manual_url": (
             "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html"
@@ -66,30 +74,35 @@ COMPANIES: list[dict[str, Any]] = [
         "name": "Ascend Elements",
         "focus": "Battery materials & recycling",
         "type": "html_fallback",
+        "source_label": "Career Page",
         "url": "https://ascendelements.com/careers/",
     },
     {
         "name": "Cyclic Materials",
         "focus": "Rare earth magnet recycling",
         "type": "html_fallback",
+        "source_label": "Career Page",
         "url": "https://cyclicmaterials.earth/work-with-us",
     },
     {
         "name": "Enevate",
         "focus": "Battery technology (Irvine, CA)",
         "type": "html_fallback",
+        "source_label": "Career Page",
         "url": "https://www.enevate.com/careers/",
     },
     {
         "name": "Momentum Technologies",
         "focus": "Critical minerals / MSX recycling",
         "type": "html_fallback",
+        "source_label": "Career Page",
         "url": "https://momentum.technology/",
     },
     {
         "name": "Maglut Heavy Industries",
         "focus": "Critical minerals / magnets (Long Beach, CA)",
         "type": "html_fallback",
+        "source_label": "Talent Page",
         "url": "https://www.maglut.com/talent",
     },
     # 可选扩展占位符（去掉 # 即可启用）
@@ -97,6 +110,7 @@ COMPANIES: list[dict[str, Any]] = [
     #     "name": "Vulcan Elements",
     #     "focus": "Rare earth permanent magnets",
     #     "type": "greenhouse_api",
+    #     "source_label": "Greenhouse API",
     #     "url": "https://boards-api.greenhouse.io/v1/boards/vulcanelements/jobs",
     #     "fallback_page": "https://job-boards.greenhouse.io/vulcanelements",
     # },
@@ -104,12 +118,14 @@ COMPANIES: list[dict[str, Any]] = [
     #     "name": "Lithium Americas",
     #     "focus": "Lithium extraction / process engineering",
     #     "type": "html_fallback",
+    #     "source_label": "Workday",
     #     "url": "https://lithiumamericas.wd108.myworkdayjobs.com/External_Careers_SG",
     # },
     # {
     #     "name": "Bloom Energy",
     #     "focus": "Fuel cells / clean energy",
     #     "type": "html_fallback",
+    #     "source_label": "Workday",
     #     "url": "https://bloomenergy.wd1.myworkdayjobs.com/BloomEnergyCareers",
     # },
 ]
@@ -119,25 +135,66 @@ logger = logging.getLogger("internship_monitor")
 
 
 def default_state() -> dict[str, Any]:
-    return {"seen_jobs": {}, "page_hashes": {}, "error_counts": {}, "last_run_utc": None}
+    return {
+        "seen_jobs": {},
+        "page_hashes": {},
+        "error_counts": {},
+        "company_status": {},
+        "last_run_utc": None,
+    }
 
 
 def load_state(path: Path) -> dict[str, Any]:
-    if path.exists():
-        try:
-            return {**default_state(), **json.loads(path.read_text(encoding="utf-8"))}
-        except Exception as exc:
-            logger.warning("Failed to parse %s (%s); starting fresh.", path, exc)
-    return default_state()
+    if not path.exists():
+        return default_state()
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            return default_state()
+        merged = {**default_state(), **raw}
+        if not isinstance(merged.get("seen_jobs"), dict):
+            merged["seen_jobs"] = {}
+        if not isinstance(merged.get("page_hashes"), dict):
+            merged["page_hashes"] = {}
+        if not isinstance(merged.get("error_counts"), dict):
+            merged["error_counts"] = {}
+        if not isinstance(merged.get("company_status"), dict):
+            merged["company_status"] = {}
+        return merged
+    except Exception as exc:
+        logger.warning("Failed to parse %s (%s); starting fresh.", path, exc)
+        return default_state()
 
 
 def save_state(state: dict[str, Any], path: Path, dry_run: bool) -> None:
     if dry_run:
         logger.info("[DRY RUN] Skipping write to %s", path)
         return
-    state["last_run_utc"] = datetime.now(timezone.utc).isoformat()
     path.write_text(json.dumps(state, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8")
     logger.info("Saved state to %s", path)
+
+
+def normalize_existing_entry(job_id: str, entry: Any) -> dict[str, Any]:
+    """Safely normalize legacy seen_jobs.json entries (dict, string, or bool)."""
+    if isinstance(entry, dict):
+        return {
+            "id": job_id,
+            "company": str(entry.get("company") or "Unknown"),
+            "title": str(entry.get("title") or job_id),
+            "location": str(entry.get("location") or "—"),
+            "url": str(entry.get("url") or ""),
+            "keywords": entry.get("keywords") or entry.get("matched_keywords") or [],
+            "first_seen": str(entry.get("first_seen") or entry.get("first_seen_utc") or "—"),
+        }
+    return {
+        "id": job_id,
+        "company": "Unknown",
+        "title": str(entry) if isinstance(entry, str) else job_id,
+        "location": "—",
+        "url": "",
+        "keywords": [],
+        "first_seen": "—",
+    }
 
 
 def matches_keywords(text: str) -> list[str]:
@@ -149,6 +206,13 @@ def matches_keywords(text: str) -> list[str]:
 
 def polite_sleep() -> None:
     time.sleep(BASE_DELAY_SEC + random.uniform(0.2, 1.0))
+
+
+def short_error(exc: Exception) -> str:
+    msg = str(exc).strip()
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        return f"HTTP {exc.response.status_code}"
+    return msg[:60] if msg else exc.__class__.__name__
 
 
 def fetch_greenhouse(session: requests.Session, company: dict[str, Any]) -> list[dict[str, Any]]:
@@ -168,7 +232,7 @@ def fetch_greenhouse(session: requests.Session, company: dict[str, Any]) -> list
                     "title": title,
                     "location": location or "Unspecified",
                     "url": url,
-                    "matched_keywords": matched,
+                    "keywords": matched,
                 }
             )
     return findings
@@ -210,7 +274,7 @@ def fetch_html_fallback(
                     "title": link_text[:120],
                     "location": "See link",
                     "url": href,
-                    "matched_keywords": matched,
+                    "keywords": matched,
                 }
             )
 
@@ -222,88 +286,184 @@ def fetch_html_fallback(
                 "title": "[Page Updated] Career page content changed — review manually",
                 "location": "Webpage diff",
                 "url": company.get("manual_url") or company["url"],
-                "matched_keywords": ["page_changed"],
+                "keywords": ["page_changed"],
             }
         )
 
     return findings, page_changed
 
 
-def send_alert(subject: str, body: str, dry_run: bool) -> None:
+def create_github_issue(title: str, body: str, dry_run: bool) -> None:
     if dry_run:
-        logger.info("[DRY RUN] Alert preview:\nSubject: %s\n\n%s", subject, body)
+        logger.info("[DRY RUN] Would open GitHub Issue:\nTitle: %s\n\n%s", title, body)
         return
 
-    smtp_user = os.getenv("SMTP_USER", "").strip()
-    smtp_pass = os.getenv("SMTP_APP_PASSWORD", "").strip()
-    to_email = os.getenv("ALERT_TO_EMAIL", smtp_user).strip()
-    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
-    smtp_port = int(os.getenv("SMTP_PORT", "465").strip() or "465")
-
-    if not (smtp_user and smtp_pass and to_email):
-        logger.info("SMTP secrets not configured — printing alert to logs:\nSubject: %s\n\n%s", subject, body)
+    token = os.getenv("GITHUB_TOKEN", "").strip()
+    repo = os.getenv("GITHUB_REPOSITORY", "").strip()
+    if not token or not repo:
+        logger.info("GITHUB_TOKEN or GITHUB_REPOSITORY not set; skipping Issue creation.")
         return
 
-    msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = smtp_user
-    msg["To"] = to_email
-    msg.set_content(body)
-
-    if smtp_port == 465:
-        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20) as server:
-            server.login(smtp_user, smtp_pass)
-            server.send_message(msg)
+    api_url = f"https://api.github.com/repos/{repo}/issues"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": USER_AGENT,
+    }
+    resp = requests.post(
+        api_url,
+        headers=headers,
+        json={"title": title, "body": body},
+        timeout=REQUEST_TIMEOUT_SEC,
+    )
+    if resp.status_code in (200, 201):
+        issue_url = resp.json().get("html_url", "")
+        logger.info("Opened GitHub Issue: %s", issue_url)
     else:
-        with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
-            server.starttls()
-            server.login(smtp_user, smtp_pass)
-            server.send_message(msg)
-    logger.info("Sent email alert to %s", to_email)
+        logger.error("Failed to create GitHub Issue (HTTP %s): %s", resp.status_code, resp.text[:300])
 
 
-def format_items(items: list[dict[str, Any]]) -> str:
-    lines = [f"Detected {len(items)} new Summer 2027 lead(s):", ""]
-    for idx, item in enumerate(items, start=1):
-        lines.extend(
-            [
-                f"{idx}. [{item['company']}] {item['title']}",
-                f"   Location: {item['location']}",
-                f"   Keywords: {', '.join(item['matched_keywords'])}",
-                f"   Link:     {item['url']}",
-                "",
-            ]
+def escape_cell(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ").strip()
+
+
+def build_readme(state: dict[str, Any], run_ts: str) -> str:
+    status_map = state.get("company_status", {})
+    error_count = sum(1 for c in COMPANIES if status_map.get(c["name"], {}).get("state") == "error")
+
+    jobs_list = [
+        normalize_existing_entry(job_id, entry)
+        for job_id, entry in state.get("seen_jobs", {}).items()
+    ]
+    # Show real postings first, page-change notices below, newest first
+    jobs_list.sort(key=lambda x: (x["id"].startswith("pagechange:"), x["first_seen"]), reverse=False)
+    jobs_list.sort(key=lambda x: x["first_seen"], reverse=True)
+
+    lines = [
+        "# Summer 2027 Internship Monitor",
+        "",
+        "Automated GitHub Actions tracker for Summer 2027 Materials Science & Engineering (MSE) and CleanTech internships across rare earth, critical mineral, and battery recycling employers.",
+        "",
+        (
+            f"**Last checked:** `{run_ts}` · "
+            f"**Companies monitored:** `{len(COMPANIES)}` · "
+            f"**Matched postings:** `{len(jobs_list)}` · "
+            f"**Endpoint errors:** `{error_count}`"
+        ),
+        "",
+        "## Target Company Status",
+        "",
+        "| Company | Source | Status | Last Checked (UTC) | Matches |",
+        "| --- | --- | --- | --- | ---: |",
+    ]
+
+    for company in COMPANIES:
+        name = company["name"]
+        info = status_map.get(name, {})
+        st = info.get("state", "pending")
+        if st == "ok":
+            status_cell = "🟢 OK"
+        elif st == "error":
+            err_label = info.get("error", "Error")
+            consec = info.get("consecutive_errors", 1)
+            status_cell = f"🔴 Error ({err_label}, #{consec})"
+        else:
+            status_cell = "⚪ Pending"
+        last_checked = info.get("last_checked", "—")
+        matches = info.get("matches", 0)
+        lines.append(
+            f"| {escape_cell(name)} | {escape_cell(company.get('source_label', company['type']))} | "
+            f"{escape_cell(status_cell)} | {escape_cell(last_checked)} | {matches} |"
         )
+
+    lines.extend(
+        [
+            "",
+            "## Matched Internship Openings",
+            "",
+            "| Company | Role | Location | Matched Keywords | First Seen |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+    )
+
+    if jobs_list:
+        for job in jobs_list:
+            role_display = escape_cell(job["title"])
+            if job["url"]:
+                role_display = f"[{role_display}]({job['url']})"
+            kws = ", ".join(job["keywords"]) if isinstance(job["keywords"], list) else str(job["keywords"])
+            first_seen_short = job["first_seen"][:10] if len(job["first_seen"]) >= 10 else job["first_seen"]
+            lines.append(
+                f"| {escape_cell(job['company'])} | {role_display} | {escape_cell(job['location'])} | "
+                f"{escape_cell(kws or '—')} | {escape_cell(first_seen_short)} |"
+            )
+    else:
+        lines.append("| — | No matched postings yet | — | — | — |")
+
+    lines.extend(
+        [
+            "",
+            "## How It Works",
+            "",
+            "- Uses structured public ATS JSON APIs (Greenhouse) where available and polite HTML keyword/page-hash checks elsewhere.",
+            "- Filters postings using MSE/CleanTech keywords (`intern`, `summer`, `2027`, `materials`, `metallurgy`, `hydrometallurgy`, `electrochemistry`, `battery`, `rare earth`, `process`, `chemical`, `recycling`, `magnet`).",
+            "- Persists state in `seen_jobs.json`, refreshes this `README.md` dashboard on every run, and opens a GitHub Issue automatically whenever new postings appear (using GitHub's built-in `GITHUB_TOKEN`, no external credentials required).",
+            "- Tolerates transient HTTP errors (such as `503 Service Unavailable`) per company without crashing the workflow, and tracks consecutive failure counts so broken endpoints are easy to spot.",
+            "",
+            "## Setup Notes",
+            "",
+            "- Repository: " + REPO_URL_FALLBACK,
+            "- Run manually anytime: **Actions → Internship Monitor → Run workflow**.",
+            "- To add more companies, uncomment or add entries inside `COMPANIES` in `monitor.py`.",
+            "- Dependencies (`requirements.txt`): `requests`, `beautifulsoup4`.",
+            "",
+        ]
+    )
     return "\n".join(lines)
 
 
-def format_errors(errors: list[dict[str, str]]) -> str:
-    lines = ["Repeated fetch errors detected (check URLs manually):", ""]
-    for err in errors:
+def format_issue_body(new_items: list[dict[str, Any]], run_ts: str) -> str:
+    lines = [
+        f"Detected **{len(new_items)}** new Summer 2027 lead(s) during the `{run_ts}` run:",
+        "",
+    ]
+    for item in new_items:
+        kws = ", ".join(item["keywords"]) if item["keywords"] else "—"
         lines.extend(
             [
-                f"- {err['company']} (consecutive failures: {err['count']})",
-                f"  URL:   {err['url']}",
-                f"  Error: {err['error']}",
+                f"- **[{item['company']}] {item['title']}**",
+                f"  - Location: {item['location']}",
+                f"  - Matched keywords: `{kws}`",
+                f"  - Link: {item['url']}",
                 "",
             ]
         )
+    lines.append("Please verify role details and deadlines directly on the company page.")
     return "\n".join(lines)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Summer 2027 Internship Monitor")
-    parser.add_argument("--dry-run", action="store_true", help="Preview output without saving state or emailing")
+    parser.add_argument("--dry-run", action="store_true", help="Preview without saving files or opening Issues")
     parser.add_argument("--state-file", default=DEFAULT_STATE_FILE, help="Path to seen_jobs.json")
+    parser.add_argument("--readme-file", default=DEFAULT_README_FILE, help="Path to README.md dashboard")
     args = parser.parse_args()
 
+    now_dt = datetime.now(timezone.utc)
+    run_ts = now_dt.strftime("%Y-%m-%d %H:%M UTC")
+    today_iso = now_dt.strftime("%Y-%m-%d")
+
     state_path = Path(args.state_file)
+    readme_path = Path(args.readme_file)
     state = load_state(state_path)
+    state["last_run_utc"] = now_dt.isoformat()
+
     session = requests.Session()
     session.headers.update({"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9"})
 
     new_items: list[dict[str, Any]] = []
-    error_alerts: list[dict[str, str]] = []
+    failing_alerts: list[str] = []
 
     for i, company in enumerate(COMPANIES):
         if i > 0:
@@ -319,34 +479,82 @@ def main() -> int:
                     logger.info("  -> Content change detected on %s", name)
 
             state["error_counts"][name] = 0
+            state["company_status"][name] = {
+                "state": "ok",
+                "last_checked": run_ts,
+                "matches": len(candidates),
+                "consecutive_errors": 0,
+            }
+
             added = 0
             for item in candidates:
-                if item["id"] not in state["seen_jobs"]:
+                job_id = item["id"]
+                if job_id not in state["seen_jobs"]:
                     new_items.append(item)
-                    state["seen_jobs"][item["id"]] = {
+                    state["seen_jobs"][job_id] = {
                         "company": name,
                         "title": item["title"],
-                        "first_seen_utc": datetime.now(timezone.utc).isoformat(),
+                        "location": item["location"],
+                        "url": item["url"],
+                        "keywords": item["keywords"],
+                        "first_seen": today_iso,
                     }
                     added += 1
+                else:
+                    # Enrich legacy seen_jobs.json entries without creating duplicate Issues
+                    existing = normalize_existing_entry(job_id, state["seen_jobs"][job_id])
+                    state["seen_jobs"][job_id] = {
+                        "company": item["company"],
+                        "title": item["title"],
+                        "location": item["location"],
+                        "url": item["url"],
+                        "keywords": item["keywords"],
+                        "first_seen": existing["first_seen"] if existing["first_seen"] != "—" else today_iso,
+                    }
+
             logger.info("  -> %d matched, %d new", len(candidates), added)
+
         except Exception as exc:
             count = int(state["error_counts"].get(name, 0)) + 1
+            err_text = short_error(exc)
             state["error_counts"][name] = count
+            state["company_status"][name] = {
+                "state": "error",
+                "error": err_text,
+                "last_checked": run_ts,
+                "matches": 0,
+                "consecutive_errors": count,
+            }
             logger.error("  -> Failed for %s (consecutive #%d): %s", name, count, exc)
             if count >= ERROR_ALERT_THRESHOLD:
-                error_alerts.append({"company": name, "count": str(count), "url": company["url"], "error": str(exc)})
+                failing_alerts.append(f"- **{name}** ({err_text}, consecutive #{count}): {company['url']}")
 
     if new_items:
-        send_alert(f"[Internship Monitor] {len(new_items)} new lead(s)", format_items(new_items), args.dry_run)
+        issue_title = f"[New Internship] {len(new_items)} new Summer 2027 lead(s) — {today_iso}"
+        create_github_issue(issue_title, format_issue_body(new_items, run_ts), args.dry_run)
     else:
-        logger.info("No new matching internships or page updates found.")
+        logger.info("No new matching internships found.")
 
-    if error_alerts:
-        send_alert(f"[Internship Monitor ALERT] {len(error_alerts)} failing endpoint(s)", format_errors(error_alerts), args.dry_run)
+    if failing_alerts:
+        alert_body = (
+            f"The following target endpoint(s) failed at least {ERROR_ALERT_THRESHOLD} consecutive times "
+            f"as of `{run_ts}`:\n\n" + "\n".join(failing_alerts)
+        )
+        create_github_issue(f"[Monitor Alert] Endpoint failure(s) — {today_iso}", alert_body, args.dry_run)
+
+    readme_content = build_readme(state, run_ts)
+    if args.dry_run:
+        logger.info("[DRY RUN] README.md preview generated (%d chars).", len(readme_content))
+    else:
+        readme_path.write_text(readme_content, encoding="utf-8")
+        logger.info("Updated live dashboard in %s", readme_path)
 
     save_state(state, state_path, args.dry_run)
     return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
 
 
 if __name__ == "__main__":
