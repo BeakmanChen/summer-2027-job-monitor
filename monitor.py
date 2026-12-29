@@ -59,6 +59,28 @@ COMPANIES: list[dict[str, Any]] = [
         "url": "https://boards-api.greenhouse.io/v1/boards/redwoodmaterials/jobs",
         "fallback_page": "https://job-boards.greenhouse.io/redwoodmaterials",
     },
+        {
+        "name": "Rio Tinto",
+        "focus": "Global mining & critical metals (US: copper, lithium, borates)",
+        "type": "html_fallback",
+        "source_label": "Career Page / Global",
+        "url": "https://www.riotinto.com/en/careers",
+        "manual_url": "https://jobs.riotinto.com/",
+    },
+    {
+        "name": "South32",
+        "focus": "Hermosa Project AZ — critical minerals & metallurgy/operations interns",
+        "type": "html_fallback",
+        "source_label": "Hermosa Careers (AZ)",
+        "url": "https://www.south32hermosa.com/en_us/careers",
+    },
+    {
+        "name": "Freeport-McMoRan",
+        "focus": "Copper, molybdenum & metallurgy / process engineering (US)",
+        "type": "html_fallback",
+        "source_label": "Career Page (jobs.fcx.com)",
+        "url": "https://jobs.fcx.com/",
+    },
     {
         "name": "Rivian",
         "focus": "EV / battery & materials engineering (Summer 2027 / intern)",
@@ -84,13 +106,6 @@ COMPANIES: list[dict[str, Any]] = [
             "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html"
             "?cid=2025028d-7acd-4c20-b3da-c49a0d760dac&ccId=19000101_000001&lang=en_US&locale=en_US"
         ),
-    },
-    {
-        "name": "Ascend Elements",
-        "focus": "Battery materials & recycling",
-        "type": "html_fallback",
-        "source_label": "Career Page",
-        "url": "https://ascendelements.com/careers/",
     },
     {
         "name": "Cyclic Materials",
