@@ -9,37 +9,68 @@
     },
     "Cyclic Materials": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 05:09 UTC",
+      "last_checked": "2026-12-29 22:35 UTC",
       "matches": 0,
       "state": "ok"
     },
     "Enevate": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 05:09 UTC",
+      "last_checked": "2026-12-29 22:35 UTC",
       "matches": 0,
+      "state": "ok"
+    },
+    "Freeport-McMoRan": {
+      "consecutive_errors": 0,
+      "last_checked": "2026-12-29 22:35 UTC",
+      "matches": 2,
+      "state": "ok"
+    },
+    "Lucid Motors": {
+      "consecutive_errors": 0,
+      "last_checked": "2026-12-29 22:35 UTC",
+      "matches": 1,
       "state": "ok"
     },
     "MP Materials": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 05:09 UTC",
+      "last_checked": "2026-12-29 22:35 UTC",
       "matches": 0,
       "state": "ok"
     },
     "Maglut Heavy Industries": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 05:09 UTC",
+      "last_checked": "2026-12-29 22:35 UTC",
       "matches": 0,
       "state": "ok"
     },
     "Momentum Technologies": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 05:09 UTC",
+      "last_checked": "2026-12-29 22:35 UTC",
       "matches": 0,
       "state": "ok"
     },
     "Redwood Materials": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 05:09 UTC",
+      "last_checked": "2026-12-29 22:35 UTC",
+      "matches": 1,
+      "state": "ok"
+    },
+    "Rio Tinto": {
+      "consecutive_errors": 0,
+      "last_checked": "2026-12-29 22:35 UTC",
+      "matches": 3,
+      "state": "ok"
+    },
+    "Rivian": {
+      "consecutive_errors": 1,
+      "error": "HTTP 403",
+      "last_checked": "2026-12-29 22:35 UTC",
+      "matches": 0,
+      "state": "error"
+    },
+    "South32": {
+      "consecutive_errors": 0,
+      "last_checked": "2026-12-29 22:35 UTC",
       "matches": 1,
       "state": "ok"
     }
@@ -48,18 +79,27 @@
     "Ascend Elements": 2,
     "Cyclic Materials": 0,
     "Enevate": 0,
+    "Freeport-McMoRan": 0,
+    "Lucid Motors": 0,
     "MP Materials": 0,
     "Maglut Heavy Industries": 0,
     "Momentum Technologies": 0,
-    "Redwood Materials": 0
+    "Redwood Materials": 0,
+    "Rio Tinto": 0,
+    "Rivian": 1,
+    "South32": 0
   },
-  "last_run_utc": "2026-12-29T05:09:17.556838+00:00",
+  "last_run_utc": "2026-12-29T22:35:51.187553+00:00",
   "page_hashes": {
     "Cyclic Materials": "c0554ba2c5a994ca",
     "Enevate": "3e041485464ae874",
+    "Freeport-McMoRan": "3e22d9baa3ebbc78",
+    "Lucid Motors": "c5d51d28dc16edf3",
     "MP Materials": "eb4c42e1eaccd01b",
     "Maglut Heavy Industries": "5948d65fc83efabc",
-    "Momentum Technologies": "e0d80e4c7754a58f"
+    "Momentum Technologies": "e0d80e4c7754a58f",
+    "Rio Tinto": "dcf838f51afd1717",
+    "South32": "200c01bcb8875b58"
   },
   "seen_jobs": {
     "greenhouse:Redwood Materials:6285969004": {
@@ -71,6 +111,56 @@
       "location": "San Francisco, California, United States",
       "title": "Power Systems Intern",
       "url": "https://boards.greenhouse.io/redwoodmaterials/jobs/6285969004?gh_jid=6285969004"
+    },
+    "html:Freeport-McMoRan:5f02e0812e6f": {
+      "company": "Freeport-McMoRan",
+      "first_seen": "2026-12-29",
+      "keywords": [
+        "intern"
+      ],
+      "location": "See link",
+      "title": "Internships",
+      "url": "https://jobs.fcx.com/content/Internships/?locale=en_US"
+    },
+    "html:Lucid Motors:1c4d70882e3d": {
+      "company": "Lucid Motors",
+      "first_seen": "2026-12-29",
+      "keywords": [
+        "intern"
+      ],
+      "location": "See link",
+      "title": "Internship Opportunities",
+      "url": "https://lucidmotors.com/careers/early-talent/careers/search?search=intern"
+    },
+    "html:Rio Tinto:2a9b28a27499": {
+      "company": "Rio Tinto",
+      "first_seen": "2026-12-29",
+      "keywords": [
+        "intern"
+      ],
+      "location": "See link",
+      "title": "Graduates and interns",
+      "url": "https://www.riotinto.com/en/careers/en/careers/graduates-interns"
+    },
+    "html:Rio Tinto:6dc1223a9dbc": {
+      "company": "Rio Tinto",
+      "first_seen": "2026-12-29",
+      "keywords": [
+        "intern"
+      ],
+      "location": "See link",
+      "title": "Graduates and interns If you want to drive real change, we have just the place to do it",
+      "url": "https://www.riotinto.com/en/careers/en/careers/graduates-interns"
+    },
+    "html:South32:e560a9a505e9": {
+      "company": "South32",
+      "first_seen": "2026-12-29",
+      "keywords": [
+        "intern"
+      ],
+      "location": "See link",
+      "title": "Intern, Environmental",
+      "url": "https://careers.south32.net/job/Tucson-Intern%2C-Environmental-AZ-85718/1357726866/"
     }
   }
 }
