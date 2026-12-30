@@ -9,68 +9,68 @@
     },
     "Cyclic Materials": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 0,
       "state": "ok"
     },
     "Enevate": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 0,
       "state": "ok"
     },
     "Freeport-McMoRan": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 2,
       "state": "ok"
     },
     "Lucid Motors": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 1,
       "state": "ok"
     },
     "MP Materials": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 0,
       "state": "ok"
     },
     "Maglut Heavy Industries": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 0,
       "state": "ok"
     },
     "Momentum Technologies": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 0,
       "state": "ok"
     },
     "Redwood Materials": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 1,
       "state": "ok"
     },
     "Rio Tinto": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 3,
       "state": "ok"
     },
     "Rivian": {
-      "consecutive_errors": 1,
+      "consecutive_errors": 2,
       "error": "HTTP 403",
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 0,
       "state": "error"
     },
     "South32": {
       "consecutive_errors": 0,
-      "last_checked": "2026-12-29 22:35 UTC",
+      "last_checked": "2026-12-30 23:39 UTC",
       "matches": 1,
       "state": "ok"
     }
@@ -86,10 +86,10 @@
     "Momentum Technologies": 0,
     "Redwood Materials": 0,
     "Rio Tinto": 0,
-    "Rivian": 1,
+    "Rivian": 2,
     "South32": 0
   },
-  "last_run_utc": "2026-12-29T22:35:51.187553+00:00",
+  "last_run_utc": "2026-12-30T23:39:44.426768+00:00",
   "page_hashes": {
     "Cyclic Materials": "c0554ba2c5a994ca",
     "Enevate": "3e041485464ae874",
