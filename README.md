@@ -2,23 +2,23 @@
 
 Automated GitHub Actions tracker for Summer 2027 Materials Science & Engineering (MSE) and CleanTech internships across rare earth, critical mineral, and battery recycling employers.
 
-**Last checked:** `2026-12-30 23:39 UTC` · **Companies monitored:** `11` · **Matched postings:** `6` · **Endpoint errors:** `1`
+**Last checked:** `2026-12-31 22:29 UTC` · **Companies monitored:** `11` · **Matched postings:** `6` · **Endpoint errors:** `1`
 
 ## Target Company Status
 
 | Company | Source | Status | Last Checked (UTC) | Matches |
 | --- | --- | --- | --- | ---: |
-| Redwood Materials | Greenhouse API | 🟢 OK | 2026-12-30 23:39 UTC | 1 |
-| Rio Tinto | Career Page / Global | 🟢 OK | 2026-12-30 23:39 UTC | 3 |
-| South32 | Hermosa Careers (AZ) | 🟢 OK | 2026-12-30 23:39 UTC | 1 |
-| Freeport-McMoRan | Career Page (jobs.fcx.com) | 🟢 OK | 2026-12-30 23:39 UTC | 2 |
-| Rivian | Career Page / iCIMS | 🔴 Error (HTTP 403, #2) | 2026-12-30 23:39 UTC | 0 |
-| Lucid Motors | Early Talent Page | 🟢 OK | 2026-12-30 23:39 UTC | 1 |
-| MP Materials | Career Page / ADP | 🟢 OK | 2026-12-30 23:39 UTC | 0 |
-| Cyclic Materials | Career Page | 🟢 OK | 2026-12-30 23:39 UTC | 0 |
-| Enevate | Career Page | 🟢 OK | 2026-12-30 23:39 UTC | 0 |
-| Momentum Technologies | Career Page | 🟢 OK | 2026-12-30 23:39 UTC | 0 |
-| Maglut Heavy Industries | Talent Page | 🟢 OK | 2026-12-30 23:39 UTC | 0 |
+| Redwood Materials | Greenhouse API | 🟢 OK | 2026-12-31 22:29 UTC | 1 |
+| Rio Tinto | Career Page / Global | 🟢 OK | 2026-12-31 22:29 UTC | 3 |
+| South32 | Hermosa Careers (AZ) | 🟢 OK | 2026-12-31 22:29 UTC | 1 |
+| Freeport-McMoRan | Career Page (jobs.fcx.com) | 🟢 OK | 2026-12-31 22:29 UTC | 2 |
+| Rivian | Career Page / iCIMS | 🔴 Error (HTTP 403, #3) | 2026-12-31 22:29 UTC | 0 |
+| Lucid Motors | Early Talent Page | 🟢 OK | 2026-12-31 22:29 UTC | 1 |
+| MP Materials | Career Page / ADP | 🟢 OK | 2026-12-31 22:29 UTC | 0 |
+| Cyclic Materials | Career Page | 🟢 OK | 2026-12-31 22:29 UTC | 0 |
+| Enevate | Career Page | 🟢 OK | 2026-12-31 22:29 UTC | 0 |
+| Momentum Technologies | Career Page | 🟢 OK | 2026-12-31 22:29 UTC | 0 |
+| Maglut Heavy Industries | Talent Page | 🟢 OK | 2026-12-31 22:29 UTC | 0 |
 
 ## Matched Internship Openings
 
